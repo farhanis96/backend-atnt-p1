@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Admin Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: #121212;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 32px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 40px;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    h2 {
+      font-size: 24px;
+      color: #aaaaaa;
+      margin-bottom: 32px;
+    }
+
+    .panel {
+      background-color: #1e1e1e;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 32px;
+    }
+
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid #333333;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .status-item:last-child {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .status-idle { background-color: #333333; color: #aaaaaa; }
+    .status-present { background-color: #1e8e3e; color: #ffffff; }
+    .status-break { background-color: #e37400; color: #ffffff; }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary {
+      background-color: #ffffff;
+      color: #121212;
+    }
+
+    .btn-primary:hover {
+      background-color: #dddddd;
+    }
+
+    .btn-danger {
+      background-color: #ea4335;
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background-color: #d33828;
+    }
+
+    .btn-secondary {
+      background-color: #333333;
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background-color: #444444;
+    }
+
+    .setting-item {
+      margin-bottom: 24px;
+    }
+
+    .setting-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .setting-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 16px;
+      color: #aaaaaa;
+    }
+
+    .setting-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: 2px solid #333333;
+      background-color: #2a2a2a;
+      color: #ffffff;
+    }
+
+    .setting-input:focus {
+      outline: none;
+      border-color: #ffffff;
+    }
+
+    h3 {
+      margin-bottom: 16px;
+      color: #ffffff;
+      font-size: 20px;
+    }
+
+    .employee-details {
+      font-size: 14px;
+      color: #888888;
+      margin-top: 8px;
+      word-break: break-all;
+    }
+
+    .employee-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 60px;
+      height: 34px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #333333;
+      transition: .4s;
+      border-radius: 34px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .toggle-slider {
+      background-color: #1e8e3e;
+    }
+
+    input:checked + .toggle-slider:before {
+      transform: translateX(26px);
+    }
+
+    .system-status {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .system-active { color: #1e8e3e; }
+    .system-inactive { color: #ea4335; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal {
+      background-color: #1e1e1e;
+      padding: 32px;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 90%;
+    }
+
+    .modal h3 {
+      margin-bottom: 24px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      justify-content: flex-end;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .row .setting-item {
+      flex: 1;
+      min-width: 200px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Attendance Admin Dashboard</h1>
+
+    <h2 style="margin-top:32px;">System Control</h2>
+    <div class="panel">
+      <div class="toggle-container">
+        <span class="system-status" id="systemStatusText">System Active</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="systemActiveToggle" onchange="toggleSystem()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <h2 style="margin-top:32px;">Global Settings</h2>
+    <div class="panel">
+      <div class="setting-item">
+        <label class="setting-label" for="gatewayIp">Office Router Gateway IP</label>
+        <input type="text" id="gatewayIp" class="setting-input" placeholder="e.g. 192.168.1.1">
+      </div>
+      <div class="setting-item">
+        <label class="setting-label" for="gatewaySsid">Office Wi-Fi Name (SSID)</label>
+        <input type="text" id="gatewaySsid" class="setting-input" placeholder="e.g. Office Wi-Fi">
+      </div>
+      <div class="setting-item">
+        <label class="setting-label" for="waitingTime">Waiting Time (seconds)</label>
+        <input type="number" id="waitingTime" class="setting-input" placeholder="e.g. 120" min="1">
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+    <h2 style="margin-top:32px;">Employees</h2>
+    <div class="panel">
+      <button class="btn btn-primary" onclick="openAddModal()" style="margin-bottom: 24px;">Add Employee</button>
+      <div id="statusList">
+        <!-- Status items will be inserted here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Employee Modal -->
+  <div class="modal-overlay" id="employeeModal">
+    <div class="modal">
+      <h3 id="modalTitle">Add Employee</h3>
+      <div class="setting-item">
+        <label class="setting-label" for="modalUsername">Username</label>
+        <input type="text" id="modalUsername" class="setting-input" placeholder="e.g. john_doe">
+      </div>
+      <div class="setting-item">
+        <label class="setting-label" for="modalPassword">Password</label>
+        <input type="password" id="modalPassword" class="setting-input" placeholder="e.g. password123">
+      </div>
+      <div class="setting-item">
+        <label class="setting-label" for="modalName">Name</label>
+        <input type="text" id="modalName" class="setting-input" placeholder="e.g. John Doe">
+      </div>
+      <div class="setting-item">
+        <label class="setting-label" for="modalBreakUrl">Break Webhook URL</label>
+        <input type="text" id="modalBreakUrl" class="setting-input" placeholder="e.g. https://example.com/break">
+      </div>
+      <div class="setting-item">
+        <label class="setting-label" for="modalPresentUrl">Present Webhook URL</label>
+        <input type="text" id="modalPresentUrl" class="setting-input" placeholder="e.g. https://example.com/present">
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEmployee()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <h3>Delete Employee</h3>
+      <p>Are you sure you want to delete this employee? This action cannot be undone.</p>
+      <div class="modal-buttons">
+        <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // In-memory copy of employees to display
+    let employees = {};
+
+    // In-memory copy of global settings
+    let settings = {
+      gatewayIp: "192.168.1.1",
+      waitingTimeSeconds: 120,
+      systemActive: true
+    };
+
+    // Current modal state
+    let editingUsername = null;
+    let deletingUsername = null;
+
+    function renderStatus() {
+      const list = document.getElementById("statusList");
+      list.innerHTML = Object.entries(employees).map(([username, data]) => `
+        <div class="status-item">
+          <div style="flex: 1;">
+            <div style="font-size:18px; font-weight:600;">${data.name}</div>
+            <div style="color:#aaaaaa;">@${username}</div>
+            <div class="employee-details">
+              Break URL: ${data.breakUrl || 'Not set'}<br>
+              Present URL: ${data.presentUrl || 'Not set'}
+            </div>
+          </div>
+          <span class="status-badge status-${data.status.toLowerCase()}">${data.status}</span>
+          <div class="employee-actions">
+            <button class="btn btn-secondary" onclick="openEditModal('${username}')">Edit</button>
+            <button class="btn btn-danger" onclick="openDeleteModal('${username}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderSettings() {
+        document.getElementById("gatewayIp").value = settings.gatewayIp;
+        document.getElementById("gatewaySsid").value = settings.gatewaySsid;
+        document.getElementById("waitingTime").value = settings.waitingTimeSeconds;
+        document.getElementById("systemActiveToggle").checked = settings.systemActive;
+        const statusText = document.getElementById("systemStatusText");
+        statusText.textContent = settings.systemActive ? "System Active" : "System Inactive";
+        statusText.className = "system-status " + (settings.systemActive ? "system-active" : "system-inactive");
+    }
+
+    // Function to refresh from server
+    async function refreshStatus() {
+      try {
+        const response = await fetch("/employees");
+        employees = await response.json();
+        renderStatus();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Function to refresh settings from server
+    async function refreshSettings() {
+      try {
+        const response = await fetch("/settings");
+        settings = await response.json();
+        renderSettings();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Function to save settings to server
+    async function saveSettings() {
+      try {
+        const gatewayIp = document.getElementById("gatewayIp").value;
+        const gatewaySsid = document.getElementById("gatewaySsid").value;
+        const waitingTimeSeconds = Number(document.getElementById("waitingTime").value);
+
+        const response = await fetch("/settings", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            gatewayIp,
+            gatewaySsid,
+            waitingTimeSeconds
+          })
+        });
+
+        settings = await response.json();
+        renderSettings();
+        alert("Settings saved successfully!");
+      } catch (e) {
+        console.error(e);
+        alert("Failed to save settings!");
+      }
+    }
+
+    // Toggle system active
+    async function toggleSystem() {
+      try {
+        const systemActive = document.getElementById("systemActiveToggle").checked;
+        const response = await fetch("/settings", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ systemActive })
+        });
+        settings = await response.json();
+        renderSettings();
+      } catch (e) {
+        console.error(e);
+        alert("Failed to toggle system!");
+      }
+    }
+
+    // Modal functions
+    function openAddModal() {
+      editingUsername = null;
+      document.getElementById("modalTitle").textContent = "Add Employee";
+      document.getElementById("modalUsername").value = "";
+      document.getElementById("modalUsername").disabled = false;
+      document.getElementById("modalPassword").value = "";
+      document.getElementById("modalName").value = "";
+      document.getElementById("modalBreakUrl").value = "";
+      document.getElementById("modalPresentUrl").value = "";
+      document.getElementById("employeeModal").style.display = "flex";
+    }
+
+    function openEditModal(username) {
+      editingUsername = username;
+      const employee = employees[username];
+      document.getElementById("modalTitle").textContent = "Edit Employee";
+      document.getElementById("modalUsername").value = username;
+      document.getElementById("modalUsername").disabled = true;
+      document.getElementById("modalPassword").value = "";
+      document.getElementById("modalName").value = employee.name;
+      document.getElementById("modalBreakUrl").value = employee.breakUrl || "";
+      document.getElementById("modalPresentUrl").value = employee.presentUrl || "";
+      document.getElementById("employeeModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("employeeModal").style.display = "none";
+      editingUsername = null;
+    }
+
+    async function saveEmployee() {
+      try {
+        const username = document.getElementById("modalUsername").value;
+        const password = document.getElementById("modalPassword").value;
+        const name = document.getElementById("modalName").value;
+        const breakUrl = document.getElementById("modalBreakUrl").value;
+        const presentUrl = document.getElementById("modalPresentUrl").value;
+
+        if (!editingUsername) {
+          // Add new employee
+          if (!username || !password || !name) {
+            alert("Username, password, and name are required!");
+            return;
+          }
+          const response = await fetch("/employees", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password, name, breakUrl, presentUrl })
+          });
+          if (!response.ok) {
+            const error = await response.json();
+            alert(error.message || "Failed to add employee!");
+            return;
+          }
+        } else {
+          // Edit existing employee
+          const body = { name, breakUrl, presentUrl };
+          if (password) body.password = password;
+          const response = await fetch(`/employees/${editingUsername}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          if (!response.ok) {
+            const error = await response.json();
+            alert(error.message || "Failed to update employee!");
+            return;
+          }
+        }
+
+        closeModal();
+        refreshStatus();
+        alert("Employee saved successfully!");
+      } catch (e) {
+        console.error(e);
+        alert("Failed to save employee!");
+      }
+    }
+
+    function openDeleteModal(username) {
+      deletingUsername = username;
+      document.getElementById("deleteModal").style.display = "flex";
+    }
+
+    function closeDeleteModal() {
+      document.getElementById("deleteModal").style.display = "none";
+      deletingUsername = null;
+    }
+
+    async function confirmDelete() {
+      try {
+        const response = await fetch(`/employees/${deletingUsername}`, {
+          method: "DELETE"
+        });
+        if (!response.ok) {
+          const error = await response.json();
+          alert(error.message || "Failed to delete employee!");
+          return;
+        }
+        closeDeleteModal();
+        refreshStatus();
+        alert("Employee deleted successfully!");
+      } catch (e) {
+        console.error(e);
+        alert("Failed to delete employee!");
+      }
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+      if (event.target === document.getElementById("employeeModal")) {
+        closeModal();
+      }
+      if (event.target === document.getElementById("deleteModal")) {
+        closeDeleteModal();
+      }
+    }
+
+    // Auto-refresh every 5 seconds
+    setInterval(refreshStatus, 5000);
+
+    // Initialize
+    refreshStatus();
+    refreshSettings();
+  </script>
+</body>
+</html>

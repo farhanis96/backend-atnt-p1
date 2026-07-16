@@ -1,0 +1,20 @@
+{
+  "john_doe": {
+    "password": "password123",
+    "name": "John Doe",
+    "status": "IDLE",
+    "previousStatus": null,
+    "lastHeartbeat": null,
+    "breakUrl": "",
+    "presentUrl": ""
+  },
+  "jane_smith": {
+    "password": "securepass",
+    "name": "Jane Smith",
+    "status": "IDLE",
+    "previousStatus": null,
+    "lastHeartbeat": null,
+    "breakUrl": "",
+    "presentUrl": ""
+  }
+}
