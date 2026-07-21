@@ -353,14 +353,45 @@
     let editingUsername = null;
     let deletingUsername = null;
 
+    // Format last heartbeat into a readable string
+    function formatLastHeartbeat(timestamp) {
+      if (!timestamp) return "Never";
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffSecs = Math.floor(diffMs / 1000);
+      const diffMins = Math.floor(diffSecs / 60);
+      
+      if (diffSecs < 60) return `${diffSecs} sec ago`;
+      if (diffMins < 60) return `${diffMins} min ago`;
+      return date.toLocaleString();
+    }
+
+    // Check if employee is considered "alive" (last heartbeat in last 2 minutes)
+    function isAlive(timestamp) {
+      if (!timestamp) return false;
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffSecs = Math.floor(diffMs / 1000);
+      return diffSecs <= 120; // 2 minutes grace period
+    }
+
     function renderStatus() {
       const list = document.getElementById("statusList");
-      list.innerHTML = Object.entries(employees).map(([username, data]) => `
+      list.innerHTML = Object.entries(employees).map(([username, data]) => {
+        const alive = isAlive(data.lastHeartbeat);
+        const lastActive = formatLastHeartbeat(data.lastHeartbeat);
+        return `
         <div class="status-item">
           <div style="flex: 1;">
-            <div style="font-size:18px; font-weight:600;">${data.name}</div>
+            <div style="display:flex; align-items:center; gap:12px; font-size:18px; font-weight:600;">
+              ${data.name}
+              ${alive ? '<span style="font-size:12px; background-color:#1e8e3e; color:white; padding:4px 10px; border-radius:999px;">ALIVE</span>' : ''}
+            </div>
             <div style="color:#aaaaaa;">@${username}</div>
             <div class="employee-details">
+              Last Active: ${lastActive}<br>
               Break URL: ${data.breakUrl || 'Not set'}<br>
               Present URL: ${data.presentUrl || 'Not set'}
             </div>
@@ -371,7 +402,7 @@
             <button class="btn btn-danger" onclick="openDeleteModal('${username}')">Delete</button>
           </div>
         </div>
-      `).join("");
+      `}).join("");
     }
 
     function renderSettings() {

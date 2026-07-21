@@ -218,7 +218,8 @@ app.get('/employees', (req, res) => {
       name: data.name, 
       status: data.status,
       breakUrl: data.breakUrl,
-      presentUrl: data.presentUrl
+      presentUrl: data.presentUrl,
+      lastHeartbeat: data.lastHeartbeat
     };
   }
   res.json(employeeList);
