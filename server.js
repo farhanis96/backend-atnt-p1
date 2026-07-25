@@ -50,6 +50,35 @@ function saveSettings(data) {
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(data, null, 2));
 }
 
+// Validate single IP or CIDR notation
+function isValidIpOrCidr(value) {
+  if (!value || typeof value !== 'string') return false;
+
+  // Check for CIDR
+  if (value.includes('/')) {
+    const [ipPart, prefixPart] = value.split('/');
+    if (!ipPart || !prefixPart) return false;
+
+    const prefix = parseInt(prefixPart, 10);
+    if (isNaN(prefix) || prefix < 0 || prefix > 32) return false;
+
+    const parts = ipPart.split('.');
+    if (parts.length !== 4) return false;
+    return parts.every(part => {
+      const num = parseInt(part, 10);
+      return !isNaN(num) && num >= 0 && num <= 255;
+    });
+  }
+
+  // Check single IP
+  const parts = value.split('.');
+  if (parts.length !== 4) return false;
+  return parts.every(part => {
+    const num = parseInt(part, 10);
+    return !isNaN(num) && num >= 0 && num <= 255;
+  });
+}
+
 // In-memory storage (synced with files)
 let employees = loadEmployees();
 let globalSettings = loadSettings();
@@ -127,6 +156,9 @@ app.put('/settings', (req, res) => {
   const { gatewayIp, gatewaySsid, waitingTimeSeconds, systemActive } = req.body;
   
   if (gatewayIp !== undefined) {
+    if (!isValidIpOrCidr(gatewayIp)) {
+      return res.status(400).json({ success: false, message: "Invalid gateway IP or CIDR format. Use e.g. 192.168.1.1 or 103.87.214.0/24" });
+    }
     globalSettings.gatewayIp = gatewayIp;
     console.log(`[SETTINGS] Updated gateway IP to: ${gatewayIp}`);
   }
